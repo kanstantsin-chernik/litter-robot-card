@@ -47,7 +47,7 @@ history; its icons are the same Material Design Icons Home Assistant draws.
    type **JavaScript module**. (YAML alternative: `frontend: extra_module_url: [/local/litter-robot-card.js]`
    in `configuration.yaml`, then restart.)
 4. Reload the browser. After updating the file later, add or bump a `?v=` suffix on the resource URL
-   (e.g. `/local/litter-robot-card.js?v=1.0.1`) so phones don't keep a cached copy.
+   (e.g. `/local/litter-robot-card.js?v=1.0.2`) so phones don't keep a cached copy.
 
 ### Add the card
 
@@ -128,8 +128,7 @@ English texts as a fallback.
   it back on and cycles.
 - **Reset** presses the integration's Reset button (`button.press`), after a confirmation: it clears
   errors and may start a cycle.
-- One-line extras when they apply: LitterHopper status (only with a hopper connected) and warnings
-  such as dirty laser sensors.
+- One-line warnings when they apply, such as dirty laser sensors or a removed drawer.
 
 ### Cats
 
@@ -152,7 +151,8 @@ last 30 days (`history/history_during_period`). Anything the recorder excludes o
 
 Cycle delay, globe light mode and brightness, panel brightness, night light (LR3/LR5), sleep mode with
 its start time (through the integration's `litterrobot.set_sleep_mode` action) and the sleep window,
-panel lockout, and device info: power source, connection and last seen, firmware
+panel lockout, and device info: power source, LitterHopper status (only with a hopper connected; tap
+for its history), connection and last seen, firmware
 (with a pending update) and the total cycle count. Each uses the native action of its domain
 (`select.select_option`, `switch.turn_on` / `turn_off`, …).
 

@@ -10,7 +10,7 @@
  * ("Nova UI"); see README for credits.
  */
 
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 const TAG = 'open-litter-robot-card';
 const DOMAIN = 'litterrobot';
 
@@ -522,12 +522,6 @@ class OpenLitterRobotCard extends HTMLElement {
       btns.push(`<button class="btn" data-act="reset" ${reset.state === 'unavailable' ? 'disabled' : ''}><ha-icon icon="mdi:restart"></ha-icon>Reset</button>`);
     }
     const lines = [];
-    if (this._hopperShown()) {
-      const hs = this._k('hopper_status');
-      const [, tone] = HOPPER[hs?.state] || ['', ''];
-      lines.push(`<button class="line ${tone}" data-act="more" data-entity="${esc(hs?.entity_id || this._eid('hopper_connected'))}">
-        <ha-icon icon="mdi:tray-arrow-down"></ha-icon><span>LitterHopper</span><b>${esc(isOk(hs) ? this._fmt(hs) : 'Connected')}</b></button>`);
-    }
     for (const [key, text] of [
       ['laser_dirty', 'Laser sensors dirty: clean them'],
       ['drawer_removed', 'Waste drawer removed'],
@@ -649,6 +643,12 @@ class OpenLitterRobotCard extends HTMLElement {
     head('Device');
     const power = this._k('power');
     if (isOk(power)) info('Power', power.state === 'on' ? 'Plugged in (AC)' : 'On battery');
+    if (this._hopperShown()) {
+      const hs = this._k('hopper_status');
+      const [, tone] = HOPPER[hs?.state] || ['', ''];
+      rows.push(`<button class="ctl info more ${tone}" data-act="more" data-entity="${esc(hs?.entity_id || this._eid('hopper_connected'))}">
+        <span class="cl">LitterHopper</span><span class="val">${esc(isOk(hs) ? this._fmt(hs) : 'Connected')}</span></button>`);
+    }
     const si = this._statusInfo();
     const seen = tsOf(this._k('last_seen'));
     info('Connection', `${si.code === 'offline' ? 'Offline' : 'Online'}${seen ? ` · seen ${ago(seen)}` : ''}`);
@@ -1065,6 +1065,8 @@ section { padding:10px 16px 6px; }
 .ctl { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:40px; padding:4px 0; border-bottom:1px solid color-mix(in srgb, var(--olr-div) 60%, transparent); }
 .cl { font-size:14px; flex:1 1 auto; min-width:0; }
 .val { color:var(--olr-muted); font-size:13px; text-align:right; overflow-wrap:anywhere; max-width:65%; }
+button.ctl { width:100%; background:none; border-left:none; border-right:none; border-top:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.ctl.warn .val, .ctl.bad .val { color:color-mix(in srgb, var(--tone) 80%, var(--olr-fg)); font-weight:500; }
 select, input[type=time] { font:inherit; font-size:13px; color:var(--olr-fg); background:var(--olr-soft); border:1px solid var(--olr-div); border-radius:8px; padding:4px 8px; min-height:32px; max-width:55%; }
 select option { background:var(--olr-bg); color:var(--olr-fg); }
 .toggle { width:40px; height:24px; border-radius:999px; border:none; background:color-mix(in srgb, var(--olr-fg) 25%, transparent); position:relative; flex:none; padding:0; transition:background .15s; }
