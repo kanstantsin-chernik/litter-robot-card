@@ -2,8 +2,8 @@
 
 A compact, English Lovelace card for Whisker **Litter-Robot** boxes on Home Assistant's core
 [Litter-Robot integration](https://www.home-assistant.io/integrations/litterrobot/) (`litterrobot`):
-status with a live LED ring, litter and drawer levels, Clean / Cancel / Reset, your cats, the activity
-history and the robot's settings, in four tabs.
+status with a live LED ring, litter and drawer levels, a Clean button that turns into Cancel while a
+cycle runs, Reset, your cats, the activity history and the robot's settings, in four tabs.
 
 <p>
   <img src="docs/screenshots/phone-light-main.png" width="320" alt="Main tab on a phone, light theme">
@@ -47,7 +47,7 @@ history; its icons are the same Material Design Icons Home Assistant draws.
    type **JavaScript module**. (YAML alternative: `frontend: extra_module_url: [/local/litter-robot-card.js]`
    in `configuration.yaml`, then restart.)
 4. Reload the browser. After updating the file later, add or bump a `?v=` suffix on the resource URL
-   (e.g. `/local/litter-robot-card.js?v=1.0.2`) so phones don't keep a cached copy.
+   (e.g. `/local/litter-robot-card.js?v=1.0.3`) so phones don't keep a cached copy.
 
 ### Add the card
 
@@ -91,7 +91,7 @@ Entities that are missing or disabled just hide their row.
 
 | Key | Entity (translation key) | Used for |
 |---|---|---|
-| `vacuum` | `vacuum.*` (`litter_box`) | Clean, Cancel, sleep mode |
+| `vacuum` | `vacuum.*` (`litter_box`) | Clean / Cancel button, sleep mode |
 | `status` | `sensor.*_status_code` | Status chip, LED colour, history |
 | `litter`, `waste` | `sensor.*_litter_level`, `sensor.*_waste_drawer` | Level bars |
 | `reset` | `button.*_reset` | Reset |
@@ -121,11 +121,15 @@ English texts as a fallback.
 
 ### Main
 
+<img src="docs/screenshots/phone-light-main.png" width="240" alt="Main tab, idle: Clean and Reset"> <img src="docs/screenshots/phone-dark-cycling.png" width="240" alt="Main tab mid-cycle, dark: Cancel and Reset">
+
 - **Litter** and **Drawer** level bars (orange from 80 % drawer / 35 % litter, red at full / 15 %).
+- Two buttons: **Clean** (or **Cancel** during a cycle) and **Reset**.
 - **Clean** starts a clean cycle: `vacuum.start` on the litter box entity.
-- **Cancel** stops a running cycle: `vacuum.stop`. It is enabled only while a cycle runs and asks first,
-  because the core integration implements *stop* by switching the robot's power off; **Clean** switches
-  it back on and cycles.
+- While a cycle runs (or is paused) the same button turns into a red **Cancel** with a stop icon. It
+  stops the cycle with `vacuum.stop` and asks first, because the core integration implements *stop* by
+  switching the robot's power off; **Clean** switches it back on and cycles. When the cycle ends the
+  button reads **Clean** again. It is disabled while the robot is offline or unavailable.
 - **Reset** presses the integration's Reset button (`button.press`), after a confirmation: it clears
   errors and may start a cycle.
 - One-line warnings when they apply, such as dirty laser sensors or a removed drawer.

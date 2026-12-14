@@ -64,9 +64,10 @@ with sync_playwright() as pw:
             tab(page, t)
             shot(page, f"phone-{theme}-{t}.png")
         ctx.close()
-    ctx, page = open_page(browser, 360, 780, "variant=cycling")
-    shot(page, "phone-light-cycling.png")
-    ctx.close()
+    for theme in ["light", "dark"]:  # mid-cycle: the Clean button reads Cancel
+        ctx, page = open_page(browser, 360, 780, f"theme={theme}&variant=cycling")
+        shot(page, f"phone-{theme}-cycling.png")
+        ctx.close()
     ctx, page = open_page(browser, 360, 780, "theme=dark&variant=drawerfull")
     shot(page, "phone-dark-drawer-full.png")
     ctx.close()

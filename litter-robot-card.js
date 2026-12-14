@@ -10,7 +10,7 @@
  * ("Nova UI"); see README for credits.
  */
 
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 const TAG = 'open-litter-robot-card';
 const DOMAIN = 'litterrobot';
 
@@ -515,8 +515,13 @@ class OpenLitterRobotCard extends HTMLElement {
     const bars = [this._bar('litter', 'Litter', 'mdi:texture-box', 'litter'), this._bar('waste', 'Drawer', 'mdi:delete-variant', 'waste')].join('');
     const btns = [];
     if (vac) {
-      btns.push(`<button class="btn primary" data-act="clean" ${offline || vac.state === 'unavailable' ? 'disabled' : ''}><ha-icon icon="mdi:refresh"></ha-icon>Clean</button>`);
-      btns.push(`<button class="btn" data-act="cancel" ${si.cycling && !offline ? '' : 'disabled'} title="Stop the running cycle"><ha-icon icon="mdi:stop"></ha-icon>Cancel</button>`);
+      // One button: Clean while idle, Cancel (stop) while a cycle runs.
+      const dis = offline || vac.state === 'unavailable' ? 'disabled' : '';
+      btns.push(
+        si.cycling && !offline
+          ? `<button class="btn stop" data-act="stop" ${dis} title="Stop the running cycle"><ha-icon icon="mdi:stop"></ha-icon>Cancel</button>`
+          : `<button class="btn primary" data-act="clean" ${dis}><ha-icon icon="mdi:refresh"></ha-icon>Clean</button>`,
+      );
     }
     if (reset) {
       btns.push(`<button class="btn" data-act="reset" ${reset.state === 'unavailable' ? 'disabled' : ''}><ha-icon icon="mdi:restart"></ha-icon>Reset</button>`);
@@ -873,7 +878,7 @@ class OpenLitterRobotCard extends HTMLElement {
       case 'clean':
         this._call('vacuum', 'start', { entity_id: this._eid('vacuum') }, 'Clean cycle requested');
         break;
-      case 'cancel':
+      case 'stop':
         if (
           await this._confirm(
             'Stop the running cycle? Home Assistant\'s Litter-Robot integration does this by switching the robot off. Press Clean to switch it on and cycle again.',
@@ -1024,9 +1029,11 @@ section { padding:10px 16px 6px; }
 .lvl b { width:40px; text-align:right; font-weight:500; font-variant-numeric:tabular-nums; }
 
 .btns { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:12px 0 8px; }
-.btns.n2 { grid-template-columns:repeat(2, 1fr); } .btns.n1 { grid-template-columns:1fr; }
+.btns.n2 { grid-template-columns:minmax(0, 3fr) minmax(0, 2fr); } .btns.n1 { grid-template-columns:1fr; }
 .btn { display:flex; align-items:center; justify-content:center; gap:6px; min-height:36px; border-radius:999px; border:1px solid var(--olr-div); background:none; font-size:13px; font-weight:500; padding:0 8px; white-space:nowrap; }
 .btn.primary { background:var(--olr-accent); border-color:var(--olr-accent); color:var(--text-primary-color, #fff); }
+.btn.stop { background:color-mix(in srgb, var(--olr-bad) 14%, transparent); border-color:color-mix(in srgb, var(--olr-bad) 55%, transparent);
+  color:color-mix(in srgb, var(--olr-bad) 70%, var(--olr-fg)); }
 
 .lines { display:flex; flex-direction:column; }
 .line { display:flex; align-items:center; gap:8px; width:100%; min-height:32px; border:none; border-top:1px solid color-mix(in srgb, var(--olr-div) 60%, transparent); background:none; padding:4px 0; font-size:13px; text-align:left; }
@@ -1095,7 +1102,7 @@ if (!window.customCards.some((c) => c.type === TAG)) {
   window.customCards.push({
     type: TAG,
     name: 'Open Litter-Robot Card',
-    description: 'Compact card for Litter-Robot boxes on the core litterrobot integration: status, levels, clean/cancel/reset, cats, history, settings.',
+    description: 'Compact card for Litter-Robot boxes on the core litterrobot integration: status, levels, clean (or cancel while cycling) and reset, cats, history, settings.',
     preview: false,
     documentationURL: 'https://github.com/kanstantsin-chernik/litter-robot-card',
   });

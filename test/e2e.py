@@ -78,6 +78,20 @@ def dialog_open(page):
     return page.locator(f"{TAG} >> #dlg").is_visible()
 
 
+def row(page):
+    """[text, data-act, disabled, class, icon, left, top, width, height, overflows] per button in the Main button row."""
+    return q(page, "[...r.querySelectorAll('.btns .btn')].map(b => { const x = b.getBoundingClientRect(); return [b.textContent.trim(), b.dataset.act, b.disabled, b.className, b.querySelector('ha-icon')?.getAttribute('icon'), Math.round(x.left), Math.round(x.top), Math.round(x.width), Math.round(x.height), b.scrollWidth > b.clientWidth]; })")
+
+
+def no_cancel_button(page):
+    """True when no separate Cancel button exists anywhere in the card (old data-act=cancel or a third button)."""
+    return q(page, "!r.querySelector('[data-act=cancel]') && r.querySelectorAll('.btns .btn').length <= 2")
+
+
+CANCEL_TEXT = ("Stop the running cycle? Home Assistant's Litter-Robot integration does this by switching the robot off. "
+               "Press Clean to switch it on and cycle again.")
+
+
 def shot(page, name):
     page.screenshot(path=os.path.join(OUT, name), full_page=True)
 
@@ -96,11 +110,13 @@ with sync_playwright() as pw:
     rh = q(page, "r.querySelector('.robot').getBoundingClientRect().height")
     check(64 <= rh <= 80, f"header robot is 64-80 px tall ({rh})")
     shot(page, "phone360-light-main.png")
-    btns = q(page, "[...r.querySelectorAll('.btns .btn')].map(b => [b.textContent.trim(), b.disabled, Math.round(b.getBoundingClientRect().top), Math.round(b.getBoundingClientRect().height)])")
-    check([b[0] for b in btns] == ["Clean", "Cancel", "Reset"], f"exactly Clean/Cancel/Reset {btns}")
-    check(len({b[2] for b in btns}) == 1, "the three buttons share one row")
-    check(all(32 <= b[3] <= 40 for b in btns), f"buttons are small (32-40 px) {[b[3] for b in btns]}")
-    check(btns[1][1] is True, "Cancel is disabled while idle")
+    btns = row(page)
+    check([(b[0], b[1]) for b in btns] == [("Clean", "clean"), ("Reset", "reset")], f"exactly two buttons: Clean, Reset {btns}")
+    check(no_cancel_button(page), "no separate Cancel button")
+    check(len({b[6] for b in btns}) == 1, "the two buttons share one row")
+    check(all(32 <= b[8] <= 40 for b in btns), f"buttons are small (32-40 px) {[b[8] for b in btns]}")
+    check(btns[0][7] > btns[1][7], f"Clean is wider than Reset {[b[7] for b in btns]}")
+    check(btns[0][2] is False and "primary" in btns[0][3] and btns[0][4] == "mdi:refresh", f"idle: Clean enabled, primary, refresh icon {btns[0]}")
     bars = q(page, "[...r.querySelectorAll('.lvl')].map(b => b.querySelector('.ll').textContent + ' ' + b.querySelector('b').textContent)")
     check(bars == ["Litter 84%", "Drawer 62%"], f"litter + drawer bars {bars}")
     check(not q(page, "!!r.querySelector('.line ha-icon[icon=\"mdi:tray-arrow-down\"]')")
@@ -127,16 +143,64 @@ with sync_playwright() as pw:
     page.wait_for_timeout(200)  # the mock robot starts cycling
     check(q(page, "r.querySelector('.chip').textContent.trim()") == "Cycling", "chip follows the state push (Cycling)")
     check("busy" in q(page, "r.querySelector('svg.lr').getAttribute('class')"), "LED ring turns yellow while cycling")
-    check(q(page, "r.querySelector('[data-act=cancel]').disabled") is False, "Cancel enabled while cycling")
-    # Cancel asks first; dismissing sends nothing; confirming sends vacuum.stop
+    btns = row(page)
+    check([(b[0], b[1]) for b in btns] == [("Cancel", "stop"), ("Reset", "reset")], f"cycling: Clean turns into Cancel {btns}")
+    check(btns[0][2] is False and "stop" in btns[0][3] and "primary" not in btns[0][3] and btns[0][4] == "mdi:stop",
+          f"cycling: Cancel enabled, stop style, stop icon {btns[0]}")
+    check(not q(page, "!!r.querySelector('[data-act=clean]')") and no_cancel_button(page), "cycling: still one button, no Clean next to it")
+    cs = q(page, "(() => { const b = getComputedStyle(r.querySelector('[data-act=stop]')); return [b.color, b.backgroundColor]; })()")
+    check(cs[0] != cs[1] and "219, 68, 55" not in cs[1], f"Cancel uses a tonal error style {cs}")
+    shot(page, "phone360-light-main-cycling.png")
+    # Cancel asks first (same text as the old Cancel button); dismissing sends nothing; confirming sends vacuum.stop
     n0 = len(calls(page))
-    click(page, 'button[data-act="cancel"]')
+    click(page, 'button[data-act="stop"]')
     check(dialog_open(page), "Cancel asks for confirmation")
+    dlg = q(page, "[r.getElementById('dlg-text').textContent, [...r.querySelectorAll('#dlg-btns button')].map(b => b.textContent)]")
+    check(dlg == [CANCEL_TEXT, ["Cancel", "Stop"]], f"Cancel confirmation text and buttons unchanged {dlg}")
+    shot(page, "phone360-light-cancel-confirm.png")
     click(page, '#dlg-btns button[data-v="0"]')
     check(len(calls(page)) == n0 and not dialog_open(page), "dismissed Cancel sends nothing")
-    click(page, 'button[data-act="cancel"]')
+    check(row(page)[0][:2] == ["Cancel", "stop"], "dismissed Cancel keeps the Cancel button")
+    click(page, 'button[data-act="stop"]')
     click(page, '#dlg-btns button[data-v="1"]')
-    check(last_call(page) == {"domain": "vacuum", "service": "stop", "data": {"entity_id": VAC}}, f"Cancel payload {last_call(page)}")
+    check(len(calls(page)) == n0 + 1 and last_call(page) == {"domain": "vacuum", "service": "stop", "data": {"entity_id": VAC}},
+          f"Cancel payload {last_call(page)}")
+    page.wait_for_timeout(200)  # the mock robot switches off
+    check(row(page)[0][:3] == ["Clean", "clean", False], f"after Cancel the button reads Clean again {row(page)[0]}")
+    # a cycle that ends on its own: Clean -> Cancel -> Clean, then Clean starts a new cycle
+    click(page, 'button[data-act="clean"]')
+    page.wait_for_timeout(200)
+    check(row(page)[0][:2] == ["Cancel", "stop"], "second cycle shows Cancel")
+    page.evaluate(f"() => {{ window.__push('sensor.{P}_status_code', 'ccc'); window.__push('{VAC}', 'docked'); }}")
+    page.wait_for_timeout(150)
+    check(q(page, "r.querySelector('.chip').textContent.trim()") == "Ready", "chip back to Ready after the cycle")
+    check(row(page)[0][:3] == ["Clean", "clean", False] and no_cancel_button(page), f"button back to Clean after the cycle ends {row(page)[0]}")
+    n0 = len(calls(page))
+    click(page, 'button[data-act="clean"]')
+    check(len(calls(page)) == n0 + 1 and last_call(page) == {"domain": "vacuum", "service": "start", "data": {"entity_id": VAC}} and not dialog_open(page),
+          f"Clean after the cycle: vacuum.start without a confirmation {last_call(page)}")
+    page.wait_for_timeout(200)
+    page.evaluate(f"() => {{ window.__push('sensor.{P}_status_code', 'rdy'); window.__push('{VAC}', 'docked'); }}")
+    page.wait_for_timeout(100)
+    # the same states that enabled the old Cancel: cycling status codes and a cleaning/paused vacuum
+    for code, vs, want in [("ec", "docked", "Cancel"), ("p", "docked", "Cancel"), ("csi", "docked", "Cancel"), ("rdy", "paused", "Cancel"),
+                           ("rdy", "cleaning", "Cancel"), ("cd", "docked", "Clean"), ("dfs", "docked", "Clean"), ("rdy", "docked", "Clean")]:
+        page.evaluate(f"() => {{ window.__push('sensor.{P}_status_code', '{code}'); window.__push('{VAC}', '{vs}'); }}")
+        page.wait_for_timeout(60)
+        check(row(page)[0][0] == want, f"status {code} / vacuum {vs} -> {want} ({row(page)[0][0]})")
+    # cycling robot drops offline -> the button is disabled
+    page.evaluate(f"() => {{ window.__push('sensor.{P}_status_code', 'ccp'); window.__push('{VAC}', 'cleaning'); }}")
+    page.wait_for_timeout(60)
+    page.evaluate(f"() => window.__push('{VAC}', 'unavailable')")
+    page.wait_for_timeout(60)
+    b = row(page)[0]
+    check(b[2] is True and b[0] == "Clean", f"cycling robot going unavailable -> disabled Clean {b}")
+    n0 = len(calls(page))
+    page.locator(f'{TAG} >> .btns .btn').first.click(force=True)
+    page.wait_for_timeout(100)
+    check(len(calls(page)) == n0 and not dialog_open(page), "a disabled button sends nothing")
+    page.evaluate(f"() => {{ window.__push('sensor.{P}_status_code', 'rdy'); window.__push('{VAC}', 'docked'); }}")
+    page.wait_for_timeout(60)
     # Reset asks first
     n0 = len(calls(page))
     click(page, 'button[data-act="reset"]')
@@ -229,7 +293,7 @@ with sync_playwright() as pw:
     # ---- missing entities: rows disappear, nothing throws
     ctx, page, errors = open_page(browser, 360, 780, "variant=missing")
     btns = q(page, "[...r.querySelectorAll('.btns .btn')].map(b => b.textContent.trim())")
-    check(btns == ["Clean", "Cancel"], f"no Reset entity -> no Reset button {btns}")
+    check(btns == ["Clean"], f"no Reset entity -> only the Clean button {btns}")
     check(q(page, "r.querySelectorAll('.lvl').length") == 1, "no drawer sensor -> no drawer bar")
     check(not q(page, "!!r.querySelector('.line')"), "no hopper / warning lines")
     shot(page, "phone360-missing-main.png")
@@ -294,12 +358,55 @@ with sync_playwright() as pw:
     ctx, page, errors = open_page(browser, 360, 780, "variant=offline")
     chip = q(page, "[r.querySelector('.chip').textContent.trim(), r.querySelector('svg.lr').getAttribute('class')]")
     check(chip[0] == "Offline" and "off" in chip[1], f"offline is grey {chip}")
-    check(q(page, "r.querySelector('[data-act=clean]').disabled"), "Clean disabled while offline")
+    b = row(page)
+    check(len(b) == 2 and b[0][:3] == ["Clean", "clean", True] and no_cancel_button(page), f"offline: Clean disabled, no Cancel {b}")
+    check(b[1][:3] == ["Reset", "reset", False], f"offline: Reset follows its own entity {b[1]}")
+    n0 = len(calls(page))
+    page.locator(f'{TAG} >> .btns .btn').first.click(force=True)
+    page.wait_for_timeout(100)
+    check(len(calls(page)) == n0, "offline: pressing the disabled button sends nothing")
     check("Last seen" in q(page, "r.querySelector('.meta').textContent"), "offline meta shows last seen")
     ctx.close()
     ctx, page, errors = open_page(browser, 360, 780, "variant=sleeping")
     chip = q(page, "[r.querySelector('.chip').textContent.trim(), r.querySelector('.meta').textContent]")
     check(chip[0] == "Sleeping" and "Sleeping until" in chip[1], f"sleeping chip + meta {chip}")
+    ctx.close()
+
+    # ---- loaded mid-cycle, button row from 320 to 600 px card widths, light and dark
+    for theme in ["light", "dark"]:
+        ctx, page, errors = open_page(browser, 640, 900, f"theme={theme}&variant=cycling")
+        for w in [320, 360, 420, 520, 600]:
+            page.evaluate(f"() => {{ document.getElementById('wrap').style.maxWidth = '{w}px'; }}")
+            for code, vs, want in [("ccp", "cleaning", "Cancel"), ("rdy", "docked", "Clean")]:
+                page.evaluate(f"() => {{ window.__push('sensor.{P}_status_code', '{code}'); window.__push('{VAC}', '{vs}'); }}")
+                page.wait_for_timeout(80)
+                cw = q(page, "Math.round(r.querySelector('ha-card').getBoundingClientRect().width)")
+                b = row(page)
+                ok = (len(b) == 2 and b[0][0] == want and b[1][0] == "Reset" and b[0][6] == b[1][6]
+                      and b[0][7] > b[1][7] and not b[0][9] and not b[1][9] and all(32 <= x[8] <= 40 for x in b)
+                      and b[1][5] + b[1][7] <= q(page, "Math.round(r.querySelector('ha-card').getBoundingClientRect().right)"))
+                check(ok and cw == w, f"{theme} {w}px card: [{want}] [Reset] in one row, primary wider, no clipping {[x[0] for x in b]} {[x[7] for x in b]}")
+                if w in (320, 600) and want == "Cancel":
+                    shot(page, f"w{w}-{theme}-cycling.png")
+        page.evaluate("() => { document.getElementById('wrap').style.maxWidth = '360px'; }")
+        page.evaluate(f"() => {{ window.__push('sensor.{P}_status_code', 'ccp'); window.__push('{VAC}', 'cleaning'); }}")
+        page.wait_for_timeout(80)
+        cs = q(page, "(() => { const s = getComputedStyle(r.querySelector('[data-act=stop]')); return [s.color, s.backgroundColor, s.borderTopColor]; })()")
+        check(len(set(cs)) == 3, f"{theme}: Cancel colours are distinct (text/background/border) {cs}")
+        check(not errors, f"no console errors (widths {theme}) {errors}")
+        ctx.close()
+    ctx, page, errors = open_page(browser, 360, 780, "variant=cycling")
+    b = row(page)
+    check([(x[0], x[1], x[2]) for x in b] == [("Cancel", "stop", False), ("Reset", "reset", False)], f"loaded mid-cycle: [Cancel] [Reset] {b}")
+    click(page, 'button[data-act="stop"]')
+    check(dialog_open(page) and q(page, "r.getElementById('dlg-text').textContent") == CANCEL_TEXT, "loaded mid-cycle: Cancel asks first")
+    click(page, '#dlg-btns button[data-v="1"]')
+    check(calls(page) == [{"domain": "vacuum", "service": "stop", "data": {"entity_id": VAC}}], f"loaded mid-cycle: only vacuum.stop sent {calls(page)}")
+    check(not errors, f"no console errors (cycling) {errors}")
+    ctx.close()
+    ctx, page, errors = open_page(browser, 360, 780, "variant=cycling,offline")
+    b = row(page)
+    check(b[0][:3] == ["Clean", "clean", True] and no_cancel_button(page), f"cycling but offline: disabled, no Cancel {b[0]}")
     ctx.close()
 
     # ---- desktop light + dark
