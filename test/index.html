@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>open-litter-robot-card test harness</title>
+<style>
+  /* Approximations of Home Assistant's default theme variables. */
+  body { margin:0; font-family: Roboto, system-ui, sans-serif; padding:8px;
+    --primary-color:#03a9f4; --text-primary-color:#fff; --primary-text-color:#212121; --secondary-text-color:#727272;
+    --card-background-color:#fff; --divider-color:rgba(0,0,0,.12); --error-color:#db4437; --warning-color:#ffa600;
+    --success-color:#43a047; --ha-card-border-radius:12px; background:#fafafa; color:var(--primary-text-color); }
+  body.dark { --primary-text-color:#e1e1e1; --secondary-text-color:#9b9b9b; --card-background-color:#1c1c1c;
+    --divider-color:rgba(225,225,225,.12); background:#111; }
+  #wrap { max-width: 520px; margin: 0 auto; }
+  #log { font: 12px monospace; white-space: pre-wrap; color: var(--secondary-text-color); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div id="wrap"><open-litter-robot-card id="card"></open-litter-robot-card></div>
+<div id="log"></div>
+<script type="module">
+  // Minimal stubs for HA's own elements. ha-icon draws the real MDI glyph from test/mdi-icons.js
+  // (a dot, marked data-missing, for an icon that is not vendored there).
+  // ha-card lives in the card's shadow root, so it styles itself like HA's does.
+  import { MDI } from './mdi-icons.js';
+  customElements.define('ha-card', class extends HTMLElement {
+    connectedCallback() {
+      Object.assign(this.style, { display: 'block', background: 'var(--card-background-color)', borderRadius: 'var(--ha-card-border-radius)',
+        boxShadow: '0 2px 2px rgba(0,0,0,.14), 0 1px 5px rgba(0,0,0,.12)' });
+    }
+  });
+  customElements.define('ha-icon', class extends HTMLElement {
+    static get observedAttributes() { return ['icon']; }
+    connectedCallback() { this._draw(); }
+    attributeChangedCallback() { if (this.shadowRoot) this._draw(); }
+    _draw() {
+      const root = this.shadowRoot || this.attachShadow({ mode: 'open' });
+      const d = MDI[(this.getAttribute('icon') || '').replace(/^mdi:/, '')];
+      this.toggleAttribute('data-missing', !d);
+      root.innerHTML = '<style>:host{display:inline-flex;width:var(--mdc-icon-size,24px);height:var(--mdc-icon-size,24px)}svg{width:100%;height:100%}</style>'
+        + (d ? `<svg viewBox="0 0 24 24"><path fill="currentColor" d="${d}"/></svg>`
+          : '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="currentColor" opacity=".55"/></svg>');
+    }
+  });
+
+  const q = new URLSearchParams(location.search);
+  if (q.get('theme') === 'dark') document.body.classList.add('dark');
+  const fixture = await (await fetch('fixture.json')).json();
+  const NOW = Date.now();
+  // '@HH:MM' -> next local occurrence, '@-N' -> N minutes ago
+  const when = (v) => {
+    if (typeof v !== 'string' || !v.startsWith('@')) return v;
+    if (v.startsWith('@-')) return new Date(NOW - Number(v.slice(2)) * 60e3).toISOString();
+    const [hh, mm] = v.slice(1).split(':').map(Number);
+    const d = new Date(NOW); d.setHours(hh, mm, 0, 0); if (d.getTime() < NOW) d.setDate(d.getDate() + 1);
+    return d.toISOString();
+  };
+  const states = {};
+  const iso = new Date(NOW - 5 * 60e3).toISOString();
+  for (const [eid, so] of Object.entries(fixture.states)) {
+    states[eid] = { ...so, state: when(so.state), last_changed: iso, last_updated: iso, attributes: { ...so.attributes } };
+  }
+  const entities = structuredClone(fixture.entities);
+  const devices = structuredClone(fixture.devices);
+  const P = 'litter_robot_4';
+  const set = (eid, state, attrs = {}) => {
+    const t = new Date().toISOString();
+    states[eid] = { ...(states[eid] || { entity_id: eid, attributes: {} }), state, last_changed: t, last_updated: t, attributes: { ...(states[eid]?.attributes || {}), ...attrs } };
+  };
+  const drop = (...ids) => ids.forEach((e) => { delete states[e]; delete entities[e]; });
+
+  // Variants exercise states the default fixture doesn't show.
+  const variant = q.get('variant') || '';
+  if (variant.includes('cycling')) { set(`sensor.${P}_status_code`, 'ccp'); set(`vacuum.${P}_litter_box`, 'cleaning'); }
+  if (variant.includes('drawerfull')) { set(`sensor.${P}_status_code`, 'dfs'); set(`sensor.${P}_waste_drawer`, '100'); set(`sensor.${P}_hopper_status`, 'litter_low'); set(`binary_sensor.${P}_laser_dirty`, 'on'); }
+  if (variant.includes('offline')) { set(`sensor.${P}_status_code`, 'offline'); set(`vacuum.${P}_litter_box`, 'unavailable'); }
+  if (variant.includes('sleeping')) set(`binary_sensor.${P}_sleeping`, 'on');
+  if (variant.includes('missing')) {
+    // what a box without a hopper and with the default-disabled entities looks like, plus a few more gone
+    drop(`button.${P}_reset`, `binary_sensor.${P}_hopper_connected`, `sensor.${P}_hopper_status`, `binary_sensor.${P}_sleeping`,
+      `binary_sensor.${P}_sleep_mode`, `binary_sensor.${P}_power_status`, `sensor.${P}_total_cycles`, `select.${P}_globe_brightness`,
+      `sensor.${P}_pet_weight`, `sensor.${P}_waste_drawer`, `update.${P}_firmware`, 'image.mochi', 'sensor.tofu_weight');
+    set(`sensor.${P}_sleep_mode_start_time`, 'unknown'); set(`sensor.${P}_sleep_mode_end_time`, 'unknown');
+  }
+  if (variant.includes('nopets')) for (const e of Object.keys(entities)) if (/^(sensor|image)\.(mochi|tofu)/.test(e)) drop(e);
+  if (variant.includes('empty')) for (const e of Object.keys(entities)) if (entities[e].device_id === fixture.device_id) drop(e);
+
+  const calls = (window.__calls = []);
+  const ws = (window.__ws = []);
+  const log = document.getElementById('log');
+  const tr = fixture.translations || {};
+  const hist = fixture.history || {};
+  const hass = {
+    states, entities, devices,
+    language: 'en',
+    locale: { language: 'en' },
+    config: { unit_system: { mass: 'lb' } },
+    themes: { darkMode: document.body.classList.contains('dark') },
+    user: { is_admin: true, name: 'test' },
+    services: { litterrobot: { set_sleep_mode: {} }, vacuum: { start: {}, stop: {} }, button: { press: {} } },
+    hassUrl: (p) => p,
+    formatEntityState(so, state) {
+      const st = state ?? so.state;
+      if (st === 'unavailable') return 'Unavailable';
+      if (st === 'unknown') return 'Unknown';
+      const e = entities[so.entity_id];
+      const t = e?.translation_key && tr[`${so.entity_id.split('.')[0]}.${e.translation_key}`]?.[st];
+      if (t) return t;
+      const u = so.attributes?.unit_of_measurement;
+      if (state === undefined && u && !isNaN(Number(st))) return `${st} ${u}`;
+      if (so.entity_id.startsWith('vacuum.')) return { cleaning: 'Cleaning', docked: 'Docked', idle: 'Idle', paused: 'Paused', error: 'Error' }[st] || st;
+      return st;
+    },
+    callService(domain, service, data) {
+      calls.push({ domain, service, data });
+      log.textContent = calls.map((c) => `${c.domain}.${c.service} ${JSON.stringify(c.data)}`).join('\n');
+      setTimeout(() => simulate(domain, service, data), 30);
+      return Promise.resolve();
+    },
+    async callWS(msg) {
+      ws.push(msg);
+      if (q.get('ws') === 'fail') throw new Error('history unavailable (test)');
+      if (msg.type !== 'history/history_during_period') throw new Error(`unexpected ${msg.type}`);
+      const start = Date.parse(msg.start_time) / 1000;
+      const out = {};
+      for (const eid of msg.entity_ids) {
+        const rows = (hist[eid] || []).map(([m, s]) => ({ s, lu: (NOW - m * 60e3) / 1000 })).sort((a, b) => a.lu - b.lu);
+        const before = rows.filter((r) => r.lu < start).pop();
+        const inside = rows.filter((r) => r.lu >= start);
+        out[eid] = [...(before ? [{ s: before.s, lu: start }] : []), ...inside];
+        if (!out[eid].length && states[eid]) out[eid] = [{ s: states[eid].state, lu: start }];
+      }
+      return out;
+    },
+  };
+  if (variant.includes('nows')) delete hass.callWS;
+  function simulate(domain, service, data) {
+    const eid = data.entity_id;
+    if (domain === 'select' && service === 'select_option') set(eid, data.option);
+    if (['switch', 'light'].includes(domain)) set(eid, service === 'turn_on' ? 'on' : 'off');
+    if (domain === 'vacuum' && service === 'start') { set(eid, 'cleaning'); set(`sensor.${P}_status_code`, 'ccp'); }
+    if (domain === 'vacuum' && service === 'stop') { set(eid, 'docked'); set(`sensor.${P}_status_code`, 'off'); }
+    if (domain === 'litterrobot' && service === 'set_sleep_mode') set(`binary_sensor.${P}_sleep_mode`, data.enabled ? 'on' : 'off');
+    card.hass = { ...hass, states: { ...states } };
+  }
+  window.__hass = hass;
+  window.__push = (eid, state, attrs) => { set(eid, state, attrs); card.hass = { ...hass, states: { ...states } }; };
+
+  await import('../litter-robot-card.js');
+  const card = document.getElementById('card');
+  const cfg = { device_id: fixture.device_id };
+  if (q.get('cfg') === 'override') {
+    cfg.title = 'Upstairs box';
+    cfg.entities = { litter: `sensor.${P}_waste_drawer` };
+    cfg.cats = [{ name: 'Mochi', weight: 'sensor.mochi_weight', visits: 'sensor.mochi_visits_today' }];
+  }
+  if (q.get('cfg') === 'bad') cfg.device_id = 'no-such-device';
+  card.setConfig(cfg);
+  card.hass = hass;
+  window.__ready = true;
+</script>
+</body>
+</html>

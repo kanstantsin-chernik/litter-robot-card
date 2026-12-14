@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Synthetic placeholder pet avatar for the test harness. -->
+  <rect width="64" height="64" fill="#f3d9b1"/>
+  <path d="M14 26 L18 8 L30 20 Z M50 26 L46 8 L34 20 Z" fill="#c98b4f"/>
+  <circle cx="32" cy="36" r="20" fill="#c98b4f"/>
+  <circle cx="24" cy="33" r="3" fill="#2b2b2b"/><circle cx="40" cy="33" r="3" fill="#2b2b2b"/>
+  <path d="M29 41 L35 41 L32 44 Z" fill="#e57373"/>
+</svg>

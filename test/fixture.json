@@ -1,0 +1,1573 @@
+{
+ "note": "Synthetic test fixture. Entity ids, translation keys and attribute shapes follow Home Assistant's core litterrobot integration for a Litter-Robot 4; the robot, cats, ids, serial and every value are made up. Times: '@HH:MM' = next local occurrence, '@-N' = N minutes ago; history is [minutes ago, state].",
+ "device_id": "dev0000000000000000000000000robot",
+ "devices": {
+  "dev0000000000000000000000000robot": {
+   "id": "dev0000000000000000000000000robot",
+   "name": "Litter-Robot 4",
+   "name_by_user": null,
+   "manufacturer": "Whisker",
+   "model": "Litter-Robot 4",
+   "serial_number": "LR4X000001",
+   "config_entries": [
+    "01FAKECONFIGENTRY0000000000"
+   ],
+   "sw_version": null
+  },
+  "dev00000000000000000000000000cat1": {
+   "id": "dev00000000000000000000000000cat1",
+   "name": "Mochi",
+   "name_by_user": null,
+   "manufacturer": "Whisker",
+   "model": "Pet",
+   "config_entries": [
+    "01FAKECONFIGENTRY0000000000"
+   ]
+  },
+  "dev00000000000000000000000000cat2": {
+   "id": "dev00000000000000000000000000cat2",
+   "name": "Tofu ",
+   "name_by_user": null,
+   "manufacturer": "Whisker",
+   "model": "Pet",
+   "config_entries": [
+    "01FAKECONFIGENTRY0000000000"
+   ]
+  },
+  "dev000000000000000000000000000oth": {
+   "id": "dev000000000000000000000000000oth",
+   "name": "Kitchen scale",
+   "name_by_user": null,
+   "manufacturer": "Acme",
+   "model": "Scale",
+   "config_entries": [
+    "01OTHERENTRY"
+   ]
+  }
+ },
+ "entities": {
+  "binary_sensor.litter_robot_4_sleeping": {
+   "entity_id": "binary_sensor.litter_robot_4_sleeping",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "sleeping",
+   "entity_category": "diagnostic"
+  },
+  "binary_sensor.litter_robot_4_sleep_mode": {
+   "entity_id": "binary_sensor.litter_robot_4_sleep_mode",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "sleep_mode",
+   "entity_category": "diagnostic"
+  },
+  "binary_sensor.litter_robot_4_hopper_connected": {
+   "entity_id": "binary_sensor.litter_robot_4_hopper_connected",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "hopper_connected"
+  },
+  "binary_sensor.litter_robot_4_power_status": {
+   "entity_id": "binary_sensor.litter_robot_4_power_status",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "power_status",
+   "entity_category": "diagnostic"
+  },
+  "binary_sensor.litter_robot_4_laser_dirty": {
+   "entity_id": "binary_sensor.litter_robot_4_laser_dirty",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "laser_dirty"
+  },
+  "button.litter_robot_4_reset": {
+   "entity_id": "button.litter_robot_4_reset",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "reset",
+   "entity_category": "config"
+  },
+  "select.litter_robot_4_clean_cycle_wait_time_minutes": {
+   "entity_id": "select.litter_robot_4_clean_cycle_wait_time_minutes",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "cycle_delay",
+   "entity_category": "config"
+  },
+  "select.litter_robot_4_globe_brightness": {
+   "entity_id": "select.litter_robot_4_globe_brightness",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "globe_brightness",
+   "entity_category": "config"
+  },
+  "select.litter_robot_4_globe_light": {
+   "entity_id": "select.litter_robot_4_globe_light",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "globe_light",
+   "entity_category": "config"
+  },
+  "select.litter_robot_4_panel_brightness": {
+   "entity_id": "select.litter_robot_4_panel_brightness",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "brightness_level",
+   "entity_category": "config"
+  },
+  "sensor.litter_robot_4_waste_drawer": {
+   "entity_id": "sensor.litter_robot_4_waste_drawer",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "waste_drawer"
+  },
+  "sensor.litter_robot_4_sleep_mode_start_time": {
+   "entity_id": "sensor.litter_robot_4_sleep_mode_start_time",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "sleep_mode_start_time"
+  },
+  "sensor.litter_robot_4_sleep_mode_end_time": {
+   "entity_id": "sensor.litter_robot_4_sleep_mode_end_time",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "sleep_mode_end_time"
+  },
+  "sensor.litter_robot_4_last_seen": {
+   "entity_id": "sensor.litter_robot_4_last_seen",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "last_seen"
+  },
+  "sensor.litter_robot_4_status_code": {
+   "entity_id": "sensor.litter_robot_4_status_code",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "status_code",
+   "entity_category": "diagnostic"
+  },
+  "sensor.litter_robot_4_hopper_status": {
+   "entity_id": "sensor.litter_robot_4_hopper_status",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "hopper_status"
+  },
+  "sensor.litter_robot_4_litter_level": {
+   "entity_id": "sensor.litter_robot_4_litter_level",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "litter_level"
+  },
+  "sensor.litter_robot_4_pet_weight": {
+   "entity_id": "sensor.litter_robot_4_pet_weight",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "pet_weight"
+  },
+  "sensor.litter_robot_4_total_cycles": {
+   "entity_id": "sensor.litter_robot_4_total_cycles",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "total_cycles",
+   "entity_category": "diagnostic"
+  },
+  "switch.litter_robot_4_panel_lockout": {
+   "entity_id": "switch.litter_robot_4_panel_lockout",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "panel_lockout",
+   "entity_category": "config"
+  },
+  "vacuum.litter_robot_4_litter_box": {
+   "entity_id": "vacuum.litter_robot_4_litter_box",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": "litter_box"
+  },
+  "update.litter_robot_4_firmware": {
+   "entity_id": "update.litter_robot_4_firmware",
+   "device_id": "dev0000000000000000000000000robot",
+   "platform": "litterrobot",
+   "translation_key": null,
+   "entity_category": "config"
+  },
+  "sensor.mochi_weight": {
+   "entity_id": "sensor.mochi_weight",
+   "device_id": "dev00000000000000000000000000cat1",
+   "platform": "litterrobot",
+   "translation_key": null
+  },
+  "sensor.mochi_visits_today": {
+   "entity_id": "sensor.mochi_visits_today",
+   "device_id": "dev00000000000000000000000000cat1",
+   "platform": "litterrobot",
+   "translation_key": "visits_today"
+  },
+  "sensor.tofu_weight": {
+   "entity_id": "sensor.tofu_weight",
+   "device_id": "dev00000000000000000000000000cat2",
+   "platform": "litterrobot",
+   "translation_key": null
+  },
+  "sensor.tofu_visits_today": {
+   "entity_id": "sensor.tofu_visits_today",
+   "device_id": "dev00000000000000000000000000cat2",
+   "platform": "litterrobot",
+   "translation_key": "visits_today"
+  },
+  "image.mochi": {
+   "entity_id": "image.mochi",
+   "device_id": "dev00000000000000000000000000cat1",
+   "platform": "litterrobot",
+   "translation_key": null
+  },
+  "sensor.kitchen_scale_weight": {
+   "entity_id": "sensor.kitchen_scale_weight",
+   "device_id": "dev000000000000000000000000000oth",
+   "platform": "acme",
+   "translation_key": null
+  }
+ },
+ "states": {
+  "binary_sensor.litter_robot_4_sleeping": {
+   "entity_id": "binary_sensor.litter_robot_4_sleeping",
+   "state": "off",
+   "attributes": {
+    "friendly_name": "Litter-Robot 4 Sleeping"
+   }
+  },
+  "binary_sensor.litter_robot_4_sleep_mode": {
+   "entity_id": "binary_sensor.litter_robot_4_sleep_mode",
+   "state": "on",
+   "attributes": {
+    "friendly_name": "Litter-Robot 4 Sleep mode"
+   }
+  },
+  "binary_sensor.litter_robot_4_hopper_connected": {
+   "entity_id": "binary_sensor.litter_robot_4_hopper_connected",
+   "state": "on",
+   "attributes": {
+    "device_class": "connectivity",
+    "friendly_name": "Litter-Robot 4 Hopper connected"
+   }
+  },
+  "binary_sensor.litter_robot_4_power_status": {
+   "entity_id": "binary_sensor.litter_robot_4_power_status",
+   "state": "on",
+   "attributes": {
+    "device_class": "plug",
+    "friendly_name": "Litter-Robot 4 Power status"
+   }
+  },
+  "binary_sensor.litter_robot_4_laser_dirty": {
+   "entity_id": "binary_sensor.litter_robot_4_laser_dirty",
+   "state": "off",
+   "attributes": {
+    "device_class": "problem",
+    "friendly_name": "Litter-Robot 4 Laser dirty"
+   }
+  },
+  "button.litter_robot_4_reset": {
+   "entity_id": "button.litter_robot_4_reset",
+   "state": "unknown",
+   "attributes": {
+    "friendly_name": "Litter-Robot 4 Reset"
+   }
+  },
+  "select.litter_robot_4_clean_cycle_wait_time_minutes": {
+   "entity_id": "select.litter_robot_4_clean_cycle_wait_time_minutes",
+   "state": "7",
+   "attributes": {
+    "options": [
+     "3",
+     "7",
+     "15"
+    ],
+    "unit_of_measurement": "min",
+    "friendly_name": "Litter-Robot 4 Clean cycle wait time minutes"
+   }
+  },
+  "select.litter_robot_4_globe_brightness": {
+   "entity_id": "select.litter_robot_4_globe_brightness",
+   "state": "medium",
+   "attributes": {
+    "options": [
+     "low",
+     "medium",
+     "high"
+    ],
+    "friendly_name": "Litter-Robot 4 Globe brightness"
+   }
+  },
+  "select.litter_robot_4_globe_light": {
+   "entity_id": "select.litter_robot_4_globe_light",
+   "state": "auto",
+   "attributes": {
+    "options": [
+     "off",
+     "on",
+     "auto"
+    ],
+    "friendly_name": "Litter-Robot 4 Globe light"
+   }
+  },
+  "select.litter_robot_4_panel_brightness": {
+   "entity_id": "select.litter_robot_4_panel_brightness",
+   "state": "low",
+   "attributes": {
+    "options": [
+     "low",
+     "medium",
+     "high"
+    ],
+    "friendly_name": "Litter-Robot 4 Panel brightness"
+   }
+  },
+  "sensor.litter_robot_4_waste_drawer": {
+   "entity_id": "sensor.litter_robot_4_waste_drawer",
+   "state": "62",
+   "attributes": {
+    "state_class": "measurement",
+    "unit_of_measurement": "%",
+    "icon": "mdi:gauge",
+    "friendly_name": "Litter-Robot 4 Waste drawer"
+   }
+  },
+  "sensor.litter_robot_4_sleep_mode_start_time": {
+   "entity_id": "sensor.litter_robot_4_sleep_mode_start_time",
+   "state": "@22:00",
+   "attributes": {
+    "device_class": "timestamp",
+    "friendly_name": "Litter-Robot 4 Sleep mode start time"
+   }
+  },
+  "sensor.litter_robot_4_sleep_mode_end_time": {
+   "entity_id": "sensor.litter_robot_4_sleep_mode_end_time",
+   "state": "@07:00",
+   "attributes": {
+    "device_class": "timestamp",
+    "friendly_name": "Litter-Robot 4 Sleep mode end time"
+   }
+  },
+  "sensor.litter_robot_4_last_seen": {
+   "entity_id": "sensor.litter_robot_4_last_seen",
+   "state": "@-3",
+   "attributes": {
+    "device_class": "timestamp",
+    "friendly_name": "Litter-Robot 4 Last seen"
+   }
+  },
+  "sensor.litter_robot_4_status_code": {
+   "entity_id": "sensor.litter_robot_4_status_code",
+   "state": "rdy",
+   "attributes": {
+    "device_class": "enum",
+    "options": [
+     "br",
+     "ccc",
+     "ccp",
+     "cd",
+     "csf",
+     "csi",
+     "cst",
+     "df1",
+     "df2",
+     "dfs",
+     "dhf",
+     "dpf",
+     "ec",
+     "hpf",
+     "off",
+     "offline",
+     "otf",
+     "p",
+     "pd",
+     "pwrd",
+     "pwru",
+     "rdy",
+     "scf",
+     "sdf",
+     "spf"
+    ],
+    "friendly_name": "Litter-Robot 4 Status code"
+   }
+  },
+  "sensor.litter_robot_4_hopper_status": {
+   "entity_id": "sensor.litter_robot_4_hopper_status",
+   "state": "enabled",
+   "attributes": {
+    "device_class": "enum",
+    "options": [
+     "enabled",
+     "disabled",
+     "motor_fault_short",
+     "motor_ot_amps",
+     "motor_disconnected",
+     "empty",
+     "litter_low",
+     "ready",
+     "jammed",
+     "offline"
+    ],
+    "friendly_name": "Litter-Robot 4 Hopper status"
+   }
+  },
+  "sensor.litter_robot_4_litter_level": {
+   "entity_id": "sensor.litter_robot_4_litter_level",
+   "state": "84.0",
+   "attributes": {
+    "state_class": "measurement",
+    "unit_of_measurement": "%",
+    "icon": "mdi:gauge-full",
+    "friendly_name": "Litter-Robot 4 Litter level"
+   }
+  },
+  "sensor.litter_robot_4_pet_weight": {
+   "entity_id": "sensor.litter_robot_4_pet_weight",
+   "state": "9.8",
+   "attributes": {
+    "state_class": "measurement",
+    "unit_of_measurement": "lb",
+    "device_class": "weight",
+    "friendly_name": "Litter-Robot 4 Pet weight"
+   }
+  },
+  "sensor.litter_robot_4_total_cycles": {
+   "entity_id": "sensor.litter_robot_4_total_cycles",
+   "state": "1287",
+   "attributes": {
+    "state_class": "total_increasing",
+    "unit_of_measurement": "cycles",
+    "friendly_name": "Litter-Robot 4 Total cycles"
+   }
+  },
+  "switch.litter_robot_4_panel_lockout": {
+   "entity_id": "switch.litter_robot_4_panel_lockout",
+   "state": "off",
+   "attributes": {
+    "friendly_name": "Litter-Robot 4 Panel lockout"
+   }
+  },
+  "vacuum.litter_robot_4_litter_box": {
+   "entity_id": "vacuum.litter_robot_4_litter_box",
+   "state": "docked",
+   "attributes": {
+    "friendly_name": "Litter-Robot 4 Litter box",
+    "supported_features": 12300
+   }
+  },
+  "update.litter_robot_4_firmware": {
+   "entity_id": "update.litter_robot_4_firmware",
+   "state": "off",
+   "attributes": {
+    "auto_update": false,
+    "installed_version": "ESP: 1.0.0 / PIC: 1000.0.0 / TOF: 1.0.0",
+    "latest_version": "ESP: 1.0.0 / PIC: 1000.0.0 / TOF: 1.0.0",
+    "device_class": "firmware",
+    "friendly_name": "Litter-Robot 4 Firmware"
+   }
+  },
+  "sensor.mochi_weight": {
+   "entity_id": "sensor.mochi_weight",
+   "state": "9.8",
+   "attributes": {
+    "state_class": "measurement",
+    "unit_of_measurement": "lb",
+    "device_class": "weight",
+    "friendly_name": "Mochi Weight"
+   }
+  },
+  "sensor.mochi_visits_today": {
+   "entity_id": "sensor.mochi_visits_today",
+   "state": "3",
+   "attributes": {
+    "state_class": "total",
+    "unit_of_measurement": "visits",
+    "friendly_name": "Mochi Visits today"
+   }
+  },
+  "sensor.tofu_weight": {
+   "entity_id": "sensor.tofu_weight",
+   "state": "12.4",
+   "attributes": {
+    "state_class": "measurement",
+    "unit_of_measurement": "lb",
+    "device_class": "weight",
+    "friendly_name": "Tofu  Weight"
+   }
+  },
+  "sensor.tofu_visits_today": {
+   "entity_id": "sensor.tofu_visits_today",
+   "state": "1",
+   "attributes": {
+    "state_class": "total",
+    "unit_of_measurement": "visits",
+    "friendly_name": "Tofu  Visits today"
+   }
+  },
+  "image.mochi": {
+   "entity_id": "image.mochi",
+   "state": "@-600",
+   "attributes": {
+    "friendly_name": "Mochi",
+    "entity_picture": "avatar.svg"
+   }
+  },
+  "sensor.kitchen_scale_weight": {
+   "entity_id": "sensor.kitchen_scale_weight",
+   "state": "1.2",
+   "attributes": {
+    "unit_of_measurement": "kg",
+    "device_class": "weight",
+    "friendly_name": "Kitchen scale Weight"
+   }
+  }
+ },
+ "translations": {
+  "sensor.status_code": {
+   "br": "Bonnet removed",
+   "ccc": "Clean cycle complete",
+   "ccp": "Clean cycle in progress",
+   "cd": "Cat detected",
+   "csf": "Cat sensor fault",
+   "csi": "Cat sensor interrupted",
+   "cst": "Cat sensor timing",
+   "df1": "Drawer almost full - 2 cycles left",
+   "df2": "Drawer almost full - 1 cycle left",
+   "dfs": "Drawer full",
+   "dhf": "Dump + home position fault",
+   "dpf": "Dump position fault",
+   "ec": "Empty cycle",
+   "hpf": "Home position fault",
+   "off": "Off",
+   "offline": "Offline",
+   "otf": "Overtorque fault",
+   "p": "Paused",
+   "pd": "Pinch detect",
+   "pwrd": "Powering down",
+   "pwru": "Powering up",
+   "rdy": "Ready",
+   "scf": "Cat sensor fault at startup",
+   "sdf": "Drawer full at startup",
+   "spf": "Pinch detect at startup"
+  },
+  "sensor.hopper_status": {
+   "disabled": "Disabled",
+   "empty": "Empty",
+   "enabled": "Enabled",
+   "jammed": "Jammed",
+   "litter_low": "Litter low",
+   "motor_disconnected": "Motor disconnected",
+   "motor_fault_short": "Motor shorted",
+   "motor_ot_amps": "Motor overtorqued",
+   "offline": "Offline",
+   "ready": "Ready"
+  },
+  "select.globe_light": {
+   "auto": "Auto",
+   "off": "Off",
+   "on": "On"
+  },
+  "select.globe_brightness": {
+   "high": "High",
+   "low": "Low",
+   "medium": "Medium"
+  },
+  "select.brightness_level": {
+   "high": "High",
+   "low": "Low",
+   "medium": "Medium"
+  }
+ },
+ "history": {
+  "sensor.litter_robot_4_status_code": [
+   [
+    43200,
+    "rdy"
+   ],
+   [
+    8640,
+    "cd"
+   ],
+   [
+    8639.7,
+    "cst"
+   ],
+   [
+    8633,
+    "ccp"
+   ],
+   [
+    8630,
+    "rdy"
+   ],
+   [
+    8258,
+    "cd"
+   ],
+   [
+    8257.7,
+    "cst"
+   ],
+   [
+    8251,
+    "ccp"
+   ],
+   [
+    8248,
+    "rdy"
+   ],
+   [
+    7804,
+    "cd"
+   ],
+   [
+    7803.7,
+    "cst"
+   ],
+   [
+    7797,
+    "ccp"
+   ],
+   [
+    7794,
+    "rdy"
+   ],
+   [
+    7595,
+    "cd"
+   ],
+   [
+    7594.7,
+    "cst"
+   ],
+   [
+    7588,
+    "ccp"
+   ],
+   [
+    7585,
+    "rdy"
+   ],
+   [
+    7371,
+    "cd"
+   ],
+   [
+    7370.7,
+    "cst"
+   ],
+   [
+    7364,
+    "ccp"
+   ],
+   [
+    7361,
+    "rdy"
+   ],
+   [
+    7068,
+    "cd"
+   ],
+   [
+    7067.7,
+    "cst"
+   ],
+   [
+    7061,
+    "ccp"
+   ],
+   [
+    7058,
+    "rdy"
+   ],
+   [
+    6858,
+    "cd"
+   ],
+   [
+    6857.7,
+    "cst"
+   ],
+   [
+    6851,
+    "ccp"
+   ],
+   [
+    6848,
+    "rdy"
+   ],
+   [
+    6564,
+    "cd"
+   ],
+   [
+    6563.7,
+    "cst"
+   ],
+   [
+    6557,
+    "ccp"
+   ],
+   [
+    6554,
+    "rdy"
+   ],
+   [
+    6353,
+    "cd"
+   ],
+   [
+    6352.7,
+    "cst"
+   ],
+   [
+    6346,
+    "ccp"
+   ],
+   [
+    6343,
+    "rdy"
+   ],
+   [
+    6148,
+    "cd"
+   ],
+   [
+    6147.7,
+    "cst"
+   ],
+   [
+    6141,
+    "ccp"
+   ],
+   [
+    6138,
+    "rdy"
+   ],
+   [
+    5900,
+    "cd"
+   ],
+   [
+    5899.7,
+    "cst"
+   ],
+   [
+    5893,
+    "ccp"
+   ],
+   [
+    5890,
+    "rdy"
+   ],
+   [
+    5444,
+    "cd"
+   ],
+   [
+    5443.7,
+    "cst"
+   ],
+   [
+    5437,
+    "ccp"
+   ],
+   [
+    5434,
+    "rdy"
+   ],
+   [
+    5000,
+    "offline"
+   ],
+   [
+    4990,
+    "rdy"
+   ],
+   [
+    4978,
+    "cd"
+   ],
+   [
+    4977.7,
+    "cst"
+   ],
+   [
+    4971,
+    "ccp"
+   ],
+   [
+    4968,
+    "rdy"
+   ],
+   [
+    4501,
+    "cd"
+   ],
+   [
+    4500.7,
+    "cst"
+   ],
+   [
+    4494,
+    "ccp"
+   ],
+   [
+    4491,
+    "rdy"
+   ],
+   [
+    4131,
+    "cd"
+   ],
+   [
+    4130.7,
+    "cst"
+   ],
+   [
+    4124,
+    "ccp"
+   ],
+   [
+    4121,
+    "rdy"
+   ],
+   [
+    3919,
+    "cd"
+   ],
+   [
+    3918.7,
+    "cst"
+   ],
+   [
+    3912,
+    "ccp"
+   ],
+   [
+    3909,
+    "rdy"
+   ],
+   [
+    3900,
+    "otf"
+   ],
+   [
+    3890,
+    "rdy"
+   ],
+   [
+    3634,
+    "cd"
+   ],
+   [
+    3633.7,
+    "cst"
+   ],
+   [
+    3627,
+    "ccp"
+   ],
+   [
+    3624,
+    "rdy"
+   ],
+   [
+    3236,
+    "cd"
+   ],
+   [
+    3235.7,
+    "cst"
+   ],
+   [
+    3229,
+    "ccp"
+   ],
+   [
+    3226,
+    "rdy"
+   ],
+   [
+    2950,
+    "df1"
+   ],
+   [
+    2824,
+    "cd"
+   ],
+   [
+    2823.7,
+    "cst"
+   ],
+   [
+    2817,
+    "ccp"
+   ],
+   [
+    2814,
+    "rdy"
+   ],
+   [
+    2700,
+    "rdy"
+   ],
+   [
+    2552,
+    "cd"
+   ],
+   [
+    2551.7,
+    "cst"
+   ],
+   [
+    2545,
+    "ccp"
+   ],
+   [
+    2542,
+    "rdy"
+   ],
+   [
+    2331,
+    "cd"
+   ],
+   [
+    2330.7,
+    "cst"
+   ],
+   [
+    2324,
+    "ccp"
+   ],
+   [
+    2321,
+    "rdy"
+   ],
+   [
+    1898,
+    "cd"
+   ],
+   [
+    1897.7,
+    "cst"
+   ],
+   [
+    1891,
+    "ccp"
+   ],
+   [
+    1888,
+    "rdy"
+   ],
+   [
+    1571,
+    "cd"
+   ],
+   [
+    1570.7,
+    "cst"
+   ],
+   [
+    1564,
+    "ccp"
+   ],
+   [
+    1561,
+    "rdy"
+   ],
+   [
+    1331,
+    "cd"
+   ],
+   [
+    1330.7,
+    "cst"
+   ],
+   [
+    1324,
+    "ccp"
+   ],
+   [
+    1321,
+    "rdy"
+   ],
+   [
+    976,
+    "cd"
+   ],
+   [
+    975.7,
+    "cst"
+   ],
+   [
+    969,
+    "ccp"
+   ],
+   [
+    966,
+    "rdy"
+   ],
+   [
+    581,
+    "cd"
+   ],
+   [
+    580.7,
+    "cst"
+   ],
+   [
+    574,
+    "ccp"
+   ],
+   [
+    571,
+    "rdy"
+   ],
+   [
+    362,
+    "cd"
+   ],
+   [
+    361.7,
+    "cst"
+   ],
+   [
+    355,
+    "ccp"
+   ],
+   [
+    352,
+    "rdy"
+   ],
+   [
+    26,
+    "cd"
+   ],
+   [
+    25.7,
+    "cst"
+   ],
+   [
+    19,
+    "ccp"
+   ],
+   [
+    16,
+    "rdy"
+   ]
+  ],
+  "sensor.litter_robot_4_pet_weight": [
+   [
+    43200,
+    "12.4"
+   ],
+   [
+    8639,
+    "12.6"
+   ],
+   [
+    8257,
+    "9.6"
+   ],
+   [
+    7803,
+    "9.7"
+   ],
+   [
+    7594,
+    "9.7"
+   ],
+   [
+    7370,
+    "12.4"
+   ],
+   [
+    7067,
+    "9.8"
+   ],
+   [
+    6857,
+    "9.6"
+   ],
+   [
+    6563,
+    "9.9"
+   ],
+   [
+    6352,
+    "9.8"
+   ],
+   [
+    6147,
+    "9.6"
+   ],
+   [
+    5899,
+    "12.4"
+   ],
+   [
+    5443,
+    "9.8"
+   ],
+   [
+    4977,
+    "9.6"
+   ],
+   [
+    4500,
+    "9.9"
+   ],
+   [
+    4130,
+    "9.8"
+   ],
+   [
+    3918,
+    "9.6"
+   ],
+   [
+    3633,
+    "12.5"
+   ],
+   [
+    3235,
+    "12.4"
+   ],
+   [
+    2823,
+    "12.3"
+   ],
+   [
+    2551,
+    "9.9"
+   ],
+   [
+    2330,
+    "9.7"
+   ],
+   [
+    1897,
+    "12.5"
+   ],
+   [
+    1570,
+    "10.0"
+   ],
+   [
+    1330,
+    "9.8"
+   ],
+   [
+    975,
+    "10.0"
+   ],
+   [
+    580,
+    "10.0"
+   ],
+   [
+    361,
+    "9.8"
+   ],
+   [
+    25,
+    "9.8"
+   ]
+  ],
+  "sensor.litter_robot_4_hopper_status": [
+   [
+    43200,
+    "enabled"
+   ],
+   [
+    4300,
+    "litter_low"
+   ],
+   [
+    4100,
+    "empty"
+   ],
+   [
+    3950,
+    "enabled"
+   ]
+  ],
+  "sensor.mochi_weight": [
+   [
+    43230,
+    "9.57"
+   ],
+   [
+    41790,
+    "9.58"
+   ],
+   [
+    40350,
+    "9.61"
+   ],
+   [
+    38910,
+    "9.67"
+   ],
+   [
+    37470,
+    "9.56"
+   ],
+   [
+    36030,
+    "9.57"
+   ],
+   [
+    34590,
+    "9.6"
+   ],
+   [
+    33150,
+    "9.68"
+   ],
+   [
+    31710,
+    "9.58"
+   ],
+   [
+    30270,
+    "9.7"
+   ],
+   [
+    28830,
+    "9.64"
+   ],
+   [
+    27390,
+    "9.69"
+   ],
+   [
+    25950,
+    "9.71"
+   ],
+   [
+    24510,
+    "9.68"
+   ],
+   [
+    23070,
+    "9.73"
+   ],
+   [
+    21630,
+    "9.76"
+   ],
+   [
+    20190,
+    "9.68"
+   ],
+   [
+    18750,
+    "9.78"
+   ],
+   [
+    17310,
+    "9.7"
+   ],
+   [
+    15870,
+    "9.74"
+   ],
+   [
+    14430,
+    "9.73"
+   ],
+   [
+    12990,
+    "9.69"
+   ],
+   [
+    11550,
+    "9.71"
+   ],
+   [
+    10110,
+    "9.79"
+   ],
+   [
+    8670,
+    "9.74"
+   ],
+   [
+    7230,
+    "9.83"
+   ],
+   [
+    5790,
+    "9.77"
+   ],
+   [
+    4350,
+    "9.73"
+   ],
+   [
+    2910,
+    "9.77"
+   ],
+   [
+    1470,
+    "9.76"
+   ],
+   [
+    30,
+    "9.8"
+   ]
+  ],
+  "sensor.tofu_weight": [
+   [
+    43230,
+    "12.59"
+   ],
+   [
+    41790,
+    "12.6"
+   ],
+   [
+    40350,
+    "12.62"
+   ],
+   [
+    38910,
+    "12.66"
+   ],
+   [
+    37470,
+    "12.6"
+   ],
+   [
+    36030,
+    "12.55"
+   ],
+   [
+    34590,
+    "12.52"
+   ],
+   [
+    33150,
+    "12.49"
+   ],
+   [
+    31710,
+    "12.49"
+   ],
+   [
+    30270,
+    "12.57"
+   ],
+   [
+    28830,
+    "12.46"
+   ],
+   [
+    27390,
+    "12.58"
+   ],
+   [
+    25950,
+    "12.47"
+   ],
+   [
+    24510,
+    "12.48"
+   ],
+   [
+    23070,
+    "12.45"
+   ],
+   [
+    21630,
+    "12.51"
+   ],
+   [
+    20190,
+    "12.51"
+   ],
+   [
+    18750,
+    "12.46"
+   ],
+   [
+    17310,
+    "12.42"
+   ],
+   [
+    15870,
+    "12.53"
+   ],
+   [
+    14430,
+    "12.54"
+   ],
+   [
+    12990,
+    "12.48"
+   ],
+   [
+    11550,
+    "12.49"
+   ],
+   [
+    10110,
+    "12.44"
+   ],
+   [
+    8670,
+    "12.5"
+   ],
+   [
+    7230,
+    "12.51"
+   ],
+   [
+    5790,
+    "12.46"
+   ],
+   [
+    4350,
+    "12.43"
+   ],
+   [
+    2910,
+    "12.4"
+   ],
+   [
+    1470,
+    "12.39"
+   ],
+   [
+    30,
+    "12.4"
+   ]
+  ],
+  "sensor.mochi_visits_today": [
+   [
+    43200,
+    "0"
+   ],
+   [
+    8257,
+    "1"
+   ],
+   [
+    7803,
+    "2"
+   ],
+   [
+    7594,
+    "3"
+   ],
+   [
+    7067,
+    "1"
+   ],
+   [
+    6857,
+    "2"
+   ],
+   [
+    6563,
+    "3"
+   ],
+   [
+    6352,
+    "4"
+   ],
+   [
+    6147,
+    "5"
+   ],
+   [
+    5443,
+    "1"
+   ],
+   [
+    4977,
+    "2"
+   ],
+   [
+    4500,
+    "3"
+   ],
+   [
+    4130,
+    "1"
+   ],
+   [
+    3918,
+    "2"
+   ],
+   [
+    2551,
+    "1"
+   ],
+   [
+    2330,
+    "2"
+   ],
+   [
+    1570,
+    "3"
+   ],
+   [
+    1330,
+    "1"
+   ],
+   [
+    975,
+    "2"
+   ],
+   [
+    580,
+    "3"
+   ],
+   [
+    361,
+    "4"
+   ],
+   [
+    25,
+    "5"
+   ]
+  ],
+  "sensor.tofu_visits_today": [
+   [
+    43200,
+    "0"
+   ],
+   [
+    8639,
+    "1"
+   ],
+   [
+    7370,
+    "1"
+   ],
+   [
+    5899,
+    "1"
+   ],
+   [
+    3633,
+    "1"
+   ],
+   [
+    3235,
+    "2"
+   ],
+   [
+    2823,
+    "1"
+   ],
+   [
+    1897,
+    "2"
+   ]
+  ]
+ }
+}
